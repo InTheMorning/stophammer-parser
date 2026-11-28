@@ -85,6 +85,14 @@ them.
   in `remote_items`, and they have their own positions. The tests are in
   `tests/podroll.rs`.
 
+`stophammer` ADR 0110 §1.1 and §8.2 are in this crate (`0ccee57`). The
+module `medium_group` maps each `podcast:medium` value to a group:
+`MediumGroup` (`music`, `podcast`), `classify` (a group, a publisher feed,
+no group, or no tag), `Admission` (`open`, `list`, or a different value) and
+`node_mediums_or_default`. The serde parts are behind the feature `serde`,
+and the node uses the crate with that feature. No release holds this
+change.
+
 ## What Is True Here
 
 - **The engine keeps the first value.** `src/engine.rs:118` and `:364` hold
