@@ -498,6 +498,16 @@ fn track_rules() -> Vec<Rule> {
             transform: Transform::DecodeEntities,
             target: Target::Track(TrackField::AuthorName),
         },
+        // iTunes: author as its own value. The RSS author does not fill it.
+        Rule {
+            phase: Phase::Itunes,
+            source: Source::ChildText {
+                tag: "author",
+                ns: Some(ITUNES_NS),
+            },
+            transform: Transform::DecodeEntities,
+            target: Target::Track(TrackField::ItunesAuthorName),
+        },
         // RSS2: author fallback
         Rule {
             phase: Phase::Rss2Core,

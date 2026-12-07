@@ -80,6 +80,13 @@ them.
   and the parser does not select an image. The tests are in
   `tests/image_sources.rs`. The stophammer session selected the field names
   on 2026-11-23, from a musicindex-lib proposal.
+- `IngestTrackData::itunes_author_name` holds the item `itunes:author`
+  only, for musicindex ADR 0124 R-PRIVATE-4 item 3. The RSS `author` and
+  the channel author do not fill it. `author_name` does not change. The
+  tests are in `tests/item_author.rs`. The orchestrator asked for it on
+  2026-12-07.
+- `parse_duration` gives `None` when the value is not in the range of `i64`
+  seconds. The test is `overflow_gives_none` in `src/duration.rs`.
 - `FeedValues::podroll` holds the `podcast:remoteItem` children of each
   channel `podcast:podroll`, for stophammer ADR 0107 §1. The entries are not
   in `remote_items`, and they have their own positions. The tests are in

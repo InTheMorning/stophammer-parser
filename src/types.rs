@@ -223,8 +223,16 @@ pub struct IngestTrackData<R = String> {
     pub explicit: bool,
     /// Track description, HTML-stripped.
     pub description: Option<String>,
-    /// Per-track author override.
+    /// Per-track author override. This is the item `itunes:author`, else
+    /// the item RSS `author`.
     pub author_name: Option<String>,
+    /// The item `itunes:author` only. The RSS `author` does not fill this
+    /// field, and the channel author does not fill it.
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub itunes_author_name: Option<String>,
     /// Contributor claims from per-item `podcast:person`.
     pub persons: Vec<IngestPerson>,
     /// Identity claims from per-item typed metadata such as `podcast:txt`.

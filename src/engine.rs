@@ -283,6 +283,7 @@ impl FeedParser {
             explicit: track.explicit,
             description: track.description,
             author_name: track.author_name,
+            itunes_author_name: track.itunes_author_name,
             persons,
             entity_ids,
             links,
@@ -1638,6 +1639,7 @@ struct TrackDataBuilder {
     explicit_set: bool,
     description: Option<String>,
     author_name: Option<String>,
+    itunes_author_name: Option<String>,
 }
 
 impl TrackDataBuilder {
@@ -1658,6 +1660,7 @@ impl TrackDataBuilder {
             TrackField::Explicit => self.explicit_set,
             TrackField::Description => self.description.is_some(),
             TrackField::AuthorName => self.author_name.is_some(),
+            TrackField::ItunesAuthorName => self.itunes_author_name.is_some(),
         }
     }
 
@@ -1683,6 +1686,9 @@ impl TrackDataBuilder {
             }
             (TrackField::Description, TransformResult::Text(v)) => self.description = Some(v),
             (TrackField::AuthorName, TransformResult::Text(v)) => self.author_name = Some(v),
+            (TrackField::ItunesAuthorName, TransformResult::Text(v)) => {
+                self.itunes_author_name = Some(v);
+            }
             _ => {} // Type mismatch — silently skip
         }
     }

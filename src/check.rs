@@ -96,6 +96,7 @@ fn required_track_fields(track: IngestTrackData<Option<String>>) -> Option<Inges
         explicit: track.explicit,
         description: track.description,
         author_name: track.author_name,
+        itunes_author_name: track.itunes_author_name,
         persons: track.persons,
         entity_ids: track.entity_ids,
         links: track.links,

@@ -148,4 +148,6 @@ pub enum TrackField {
     Description,
     /// `author_name`
     AuthorName,
+    /// `itunes_author_name`
+    ItunesAuthorName,
 }
