@@ -451,10 +451,23 @@ pub struct IngestLiveItemData<R = String> {
     pub value_time_splits: Vec<IngestValueTimeSplit>,
     /// Transcript files published for this live item via `podcast:transcript`.
     pub transcripts: Vec<IngestTranscript>,
-    /// Relay URI from the first direct `podcast:liveValue` child.
+    /// The URI of the first entry of `live_values`.
     pub live_value_uri: Option<String>,
-    /// Relay protocol from the first direct `podcast:liveValue` child.
+    /// The protocol of the first entry of `live_values`.
     pub live_value_protocol: Option<String>,
+    /// Each direct live value, in feed sequence (ADR 0125 section 1).
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub live_values: Vec<IngestLiveValue>,
+}
+
+/// One live value from a live item (ADR 0125 section 1)
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct IngestLiveValue {
+    /// The URI from the feed.
+    pub uri: String,
+    /// The protocol from the feed, when present.
+    pub protocol: Option<String>,
 }
 
 /// Full Podcast Namespace 1.0 snapshot for a parsed feed.

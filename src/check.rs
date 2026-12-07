@@ -139,5 +139,6 @@ fn required_live_item_fields(
         transcripts: live_item.transcripts,
         live_value_uri: live_item.live_value_uri,
         live_value_protocol: live_item.live_value_protocol,
+        live_values: live_item.live_values,
     })
 }

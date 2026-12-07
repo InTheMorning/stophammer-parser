@@ -12,10 +12,10 @@ use crate::rule::{FeedField, Rule, Source, Target, TrackField};
 use crate::transform::{TransformResult, apply_transform};
 use crate::types::{
     FeeReading, FeedValues, IngestAlternateEnclosure, IngestBlockTag, IngestEntityId,
-    IngestFeedData, IngestImage, IngestLink, IngestLiveItemData, IngestPaymentRoute, IngestPerson,
-    IngestPodcastNamespaceSnapshot, IngestPodcastNamespaceTag, IngestRemoteFeedRef,
-    IngestSrcsetEntry, IngestTrackData, IngestTranscript, IngestValueBlock, IngestValueTimeSplit,
-    RouteType, ValueTimeSplitForm,
+    IngestFeedData, IngestImage, IngestLink, IngestLiveItemData, IngestLiveValue,
+    IngestPaymentRoute, IngestPerson, IngestPodcastNamespaceSnapshot, IngestPodcastNamespaceTag,
+    IngestRemoteFeedRef, IngestSrcsetEntry, IngestTrackData, IngestTranscript, IngestValueBlock,
+    IngestValueTimeSplit, RouteType, ValueTimeSplitForm,
 };
 use crate::web_link::web_url_or_none;
 
@@ -338,7 +338,9 @@ impl FeedParser {
             .find(|link| link.link_type == "content_link")
             .map(|link| link.url.clone());
 
-        let (live_value_uri, live_value_protocol) = extract_live_value(live_item);
+        let live_values = extract_live_value(live_item);
+        let live_value_uri = live_values.first().map(|value| value.uri.clone());
+        let live_value_protocol = live_values.first().and_then(|value| value.protocol.clone());
 
         IngestLiveItemData {
             live_item_guid: track.track_guid,
@@ -369,6 +371,7 @@ impl FeedParser {
             transcripts,
             live_value_uri,
             live_value_protocol,
+            live_values,
         }
     }
 
@@ -582,33 +585,30 @@ fn child_text(node: &roxmltree::Node) -> Option<String> {
     }
 }
 
-/// Extracts the relay URI and protocol from the first direct
-/// `podcast:liveValue` child of a live item (ADR 0064 §3).
-///
-/// A missing `liveValue`, or a `liveValue` with no `uri` or an empty `uri`,
-/// gives `None` for both parts.
-fn extract_live_value(node: &roxmltree::Node) -> (Option<String>, Option<String>) {
-    let Some(live_value) = find_child(node, "liveValue", Some(PODCAST_NS)) else {
-        return (None, None);
-    };
-
-    let uri = live_value
-        .attribute("uri")
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(str::to_owned);
-
-    let Some(uri) = uri else {
-        return (None, None);
-    };
-
-    let protocol = live_value
-        .attribute("protocol")
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(str::to_owned);
-
-    (Some(uri), protocol)
+/// Reads each direct live value in feed sequence (ADR 0125 section 1)
+fn extract_live_value(node: &roxmltree::Node) -> Vec<IngestLiveValue> {
+    node.children()
+        .filter(|child| {
+            child.is_element()
+                && child.tag_name().name() == "liveValue"
+                && is_podcast_namespace(child.tag_name().namespace())
+        })
+        .filter_map(|child| {
+            let uri = child.attribute("uri")?.trim();
+            if uri.is_empty() {
+                return None;
+            }
+            let protocol = child
+                .attribute("protocol")
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .map(str::to_owned);
+            Some(IngestLiveValue {
+                uri: uri.to_owned(),
+                protocol,
+            })
+        })
+        .collect()
 }
 
 /// Reads one `podcast:valueRecipient` element into a payment route.
