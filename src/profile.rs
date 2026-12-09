@@ -414,6 +414,27 @@ fn track_rules() -> Vec<Rule> {
             transform: Transform::ParseInt,
             target: Target::Track(TrackField::Season),
         },
+        // Podcast: chapters file reference. The parser does not fetch it.
+        Rule {
+            phase: Phase::Phase1,
+            source: Source::ChildAttr {
+                tag: "chapters",
+                ns: Some(PODCAST_NS),
+                attr: "url",
+            },
+            transform: Transform::TrimText,
+            target: Target::Track(TrackField::ChaptersUrl),
+        },
+        Rule {
+            phase: Phase::Phase1,
+            source: Source::ChildAttr {
+                tag: "chapters",
+                ns: Some(PODCAST_NS),
+                attr: "type",
+            },
+            transform: Transform::TrimText,
+            target: Target::Track(TrackField::ChaptersType),
+        },
         // iTunes: explicit (Sprint 5 fix: accepts both "yes" and "true")
         Rule {
             phase: Phase::Itunes,

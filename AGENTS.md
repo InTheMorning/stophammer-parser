@@ -85,6 +85,11 @@ them.
   the channel author do not fill it. `author_name` does not change. The
   tests are in `tests/item_author.rs`. The orchestrator asked for it on
   2026-12-07.
+- `IngestTrackData::chapters_url` and `chapters_type` hold the `url` and
+  `type` attributes of the first item `podcast:chapters`, for musicindex ADR
+  0134 R-PAIRS-3 item 6. The parser does not fetch the chapters file. The
+  tests are in `tests/chapters.rs`. The orchestrator asked for it on
+  2026-12-09.
 - `parse_duration` gives `None` when the value is not in the range of `i64`
   seconds. The test is `overflow_gives_none` in `src/duration.rs`.
 - `FeedValues::podroll` holds the `podcast:remoteItem` children of each

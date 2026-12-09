@@ -233,6 +233,20 @@ pub struct IngestTrackData<R = String> {
         serde(default, skip_serializing_if = "Option::is_none")
     )]
     pub itunes_author_name: Option<String>,
+    /// The `url` attribute of the first item `podcast:chapters`. The parser
+    /// does not fetch the chapters file.
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub chapters_url: Option<String>,
+    /// The `type` attribute of the first item `podcast:chapters`, for
+    /// example `application/json+chapters`.
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub chapters_type: Option<String>,
     /// Contributor claims from per-item `podcast:person`.
     pub persons: Vec<IngestPerson>,
     /// Identity claims from per-item typed metadata such as `podcast:txt`.

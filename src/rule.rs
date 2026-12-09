@@ -150,4 +150,8 @@ pub enum TrackField {
     AuthorName,
     /// `itunes_author_name`
     ItunesAuthorName,
+    /// `chapters_url`
+    ChaptersUrl,
+    /// `chapters_type`
+    ChaptersType,
 }
