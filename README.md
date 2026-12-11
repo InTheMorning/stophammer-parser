@@ -57,7 +57,8 @@ It writes `IngestFeedData` as JSON to standard output.
 cargo run --bin stophammer-parse < feed.xml
 ```
 
-`--phases` applies only the rules of the given groups of tags, for example `--phases rss2,itunes,1`.
+`--phases` selects the groups of tag rules, for example `--phases rss2,itunes,1`.
+The parser reads some tags in each run, for example the feed links, the transcripts and the alternate enclosures.
 The names are `rss2core` (or `rss2`), `itunes`, `phase1` to `phase6` (or `1` to `6`) and `pending`.
 
 | Exit status | Meaning |
