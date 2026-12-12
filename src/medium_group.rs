@@ -60,6 +60,9 @@ pub enum MediumClass {
     Group(MediumGroup),
     /// The medium is `publisher`. It is in no group (ADR 0110 §1.2).
     Publisher,
+    /// The medium is `person`. It is in no group (stophammer ADR 0130 §1,
+    /// musicindex ADR 0144 R-PEOPLE-1).
+    Person,
     /// The medium is in no group, for example `video` (ADR 0110 §1.3).
     NoGroup,
     /// The feed has no medium, or the medium text is empty (ADR 0110 §1.4).
@@ -80,6 +83,9 @@ pub fn classify(raw_medium: Option<&str>) -> MediumClass {
     }
     if text.eq_ignore_ascii_case("publisher") {
         return MediumClass::Publisher;
+    }
+    if text.eq_ignore_ascii_case("person") {
+        return MediumClass::Person;
     }
     for group in MediumGroup::ALL {
         if group

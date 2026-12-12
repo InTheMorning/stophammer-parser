@@ -303,6 +303,23 @@ pub struct IngestRemoteFeedRef {
         serde(default, skip_serializing_if = "Option::is_none")
     )]
     pub item_title: Option<String>,
+    /// The `role` attribute of the `podcast:remoteItem` element, trimmed.
+    ///
+    /// Half B of a credit link gives its role here (stophammer ADR 0130 §3,
+    /// musicindex ADR 0144 R-PEOPLE-5). An empty value gives `None`.
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub role: Option<String>,
+    /// The `group` attribute of the `podcast:remoteItem` element, trimmed.
+    ///
+    /// Stophammer ADR 0130 §3 owns this field. An empty value gives `None`.
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub group_name: Option<String>,
     /// True when this is the publisher of the album, false for credits.
     ///
     /// Stophammer ADR 0069 §3 owns this field. The publisher is the item
@@ -332,6 +349,21 @@ pub struct IngestPerson {
     pub img: Option<String>,
     /// Npub attribute, when present.
     pub npub: Option<String>,
+    /// The `feedGuid` attribute: the `podcast:guid` of the entity feed of
+    /// this credit, trimmed. An empty value gives `None`. Half A of a credit
+    /// link (stophammer ADR 0130 §3, musicindex ADR 0144 R-PEOPLE-3).
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub feed_guid: Option<String>,
+    /// The `feedUrl` attribute: the URL of the entity feed of this credit,
+    /// trimmed. An empty value gives `None` (stophammer ADR 0130 §3).
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub feed_url: Option<String>,
 }
 
 /// A staged external identity claim extracted from typed feed metadata.

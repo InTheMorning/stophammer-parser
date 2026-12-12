@@ -1066,6 +1066,8 @@ fn append_remote_ref(
             .map(str::to_owned),
         item_guid,
         item_title,
+        role: trimmed_attribute(remote, "role"),
+        group_name: trimmed_attribute(remote, "group"),
         publisher_reference,
     });
     *position += 1;
@@ -1122,6 +1124,8 @@ fn extract_item_remote_items(item: &roxmltree::Node) -> Vec<IngestRemoteFeedRef>
                 .map(str::to_owned),
             item_guid,
             item_title,
+            role: trimmed_attribute(&remote, "role"),
+            group_name: trimmed_attribute(&remote, "group"),
             publisher_reference: false,
         });
     }
@@ -1147,9 +1151,20 @@ fn extract_persons(node: &roxmltree::Node) -> Vec<IngestPerson> {
                 href: child.attribute("href").map(str::to_owned),
                 img: child.attribute("img").map(str::to_owned),
                 npub: child.attribute("npub").map(str::to_owned),
+                feed_guid: trimmed_attribute(&child, "feedGuid"),
+                feed_url: trimmed_attribute(&child, "feedUrl"),
             })
         })
         .collect()
+}
+
+/// The value of an attribute after a trim. A missing or empty value gives
+/// `None`.
+fn trimmed_attribute(node: &roxmltree::Node<'_, '_>, name: &str) -> Option<String> {
+    node.attribute(name)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
 }
 
 fn extract_entity_ids(node: &roxmltree::Node) -> Vec<IngestEntityId> {

@@ -36,6 +36,8 @@ fn entry(
         rel: None,
         item_guid: None,
         item_title: None,
+        role: None,
+        group_name: None,
         publisher_reference: false,
     }
 }

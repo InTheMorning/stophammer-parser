@@ -96,6 +96,13 @@ them.
   channel `podcast:podroll`, for stophammer ADR 0107 §1. The entries are not
   in `remote_items`, and they have their own positions. The tests are in
   `tests/podroll.rs`.
+- The parser reads person feeds, for `stophammer` ADR 0130 Phase 1 and
+  musicindex ADR 0144. `classify` gives `MediumClass::Person`. `IngestPerson`
+  has `feed_guid` and `feed_url` (half A of a credit link), and
+  `IngestRemoteFeedRef` has `role` and `group_name` (half B). The tests are
+  in `tests/person_feeds.rs`. No release holds it.
+- The variant `MediumClass::Person` breaks an exhaustive `match` on
+  `MediumClass` in a user that takes this revision.
 
 `stophammer` ADR 0110 §1.1 and §8.2 are in this crate (`0ccee57`). The
 module `medium_group` maps each `podcast:medium` value to a group:
