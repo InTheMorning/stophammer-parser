@@ -2,7 +2,7 @@
 name = "stophammer-parser"
 version = "0.26.0"
 edition = "2024"
-license = "AGPL-3.0-only"
+license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
 description = "Declarative RSS/Podcast XML extraction engine"
 
 [dependencies]
