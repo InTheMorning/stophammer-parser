@@ -101,6 +101,11 @@ them.
   has `feed_guid` and `feed_url` (half A of a credit link), and
   `IngestRemoteFeedRef` has `role` and `group_name` (half B). The tests are
   in `tests/person_feeds.rs`. No release holds it.
+- `date::parse_date` also reads an ISO 8601 time whose offset has no colon,
+  for example `2026-12-17T19:00:59-0500`. A `podcast:liveItem` with such a
+  `start` or `end` then keeps its times. The tests are in `src/date.rs` and
+  `tests/live_item_times.rs`. Operator choice 2026-12-17: this is a defect
+  correction, so it has no ADR. No release holds it.
 - The variant `MediumClass::Person` breaks an exhaustive `match` on
   `MediumClass` in a user that takes this revision.
 
