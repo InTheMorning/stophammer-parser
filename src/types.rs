@@ -400,6 +400,17 @@ pub struct IngestLink {
     pub extraction_path: String,
 }
 
+/// A source of an alternate enclosure (ADR 0132 §1)
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct IngestAlternateSource {
+    /// The trimmed non-empty source URI, with each scheme kept (ADR 0132 §1).
+    pub uri: String,
+    /// The trimmed non-empty `contentType` value, when supplied (ADR 0132 §1).
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub content_type: Option<String>,
+}
+
 /// An alternate media enclosure published for a track or live item.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -409,11 +420,24 @@ pub struct IngestAlternateEnclosure {
     /// The first `podcast:source` `uri` with the scheme `http` or `https`.
     /// When no source has such a URI, the `url` attribute of the element.
     pub url: String,
-    /// Each non-empty `podcast:source` `uri`, trimmed, in the sequence of
-    /// the feed. A source with a scheme that is not `http` or `https`, for
-    /// example `ipfs://`, stays in this list.
+    /// Each source in feed sequence, with each scheme kept (ADR 0132 §1).
     #[cfg_attr(feature = "serde", serde(default))]
-    pub sources: Vec<String>,
+    pub sources: Vec<IngestAlternateSource>,
+    /// The default flag from `true`, with capital and small letters equivalent (ADR 0132 §1).
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub is_default: bool,
+    /// The finite non-negative bitrate, rounded to integer bits each second (ADR 0132 §1).
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub bitrate: Option<i64>,
+    /// The non-negative integer height in pixels (ADR 0132 §1).
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub height: Option<i64>,
+    /// The trimmed non-empty language value (ADR 0132 §1).
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub lang: Option<String>,
+    /// The trimmed non-empty codecs value (ADR 0132 §1).
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub codecs: Option<String>,
     /// MIME type when published.
     pub mime_type: Option<String>,
     /// Byte length when published.

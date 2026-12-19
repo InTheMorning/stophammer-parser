@@ -11,8 +11,8 @@ use crate::phase::Phase;
 use crate::rule::{FeedField, Rule, Source, Target, TrackField};
 use crate::transform::{TransformResult, apply_transform};
 use crate::types::{
-    FeeReading, FeedValues, IngestAlternateEnclosure, IngestBlockTag, IngestEntityId,
-    IngestFeedData, IngestImage, IngestLink, IngestLiveItemData, IngestLiveValue,
+    FeeReading, FeedValues, IngestAlternateEnclosure, IngestAlternateSource, IngestBlockTag,
+    IngestEntityId, IngestFeedData, IngestImage, IngestLink, IngestLiveItemData, IngestLiveValue,
     IngestPaymentRoute, IngestPerson, IngestPodcastNamespaceSnapshot, IngestPodcastNamespaceTag,
     IngestRemoteFeedRef, IngestSrcsetEntry, IngestTrackData, IngestTranscript, IngestValueBlock,
     IngestValueTimeSplit, RouteType, ValueTimeSplitForm,
@@ -1339,12 +1339,36 @@ fn extract_srcset_entries(node: &roxmltree::Node) -> Vec<IngestSrcsetEntry> {
         .collect()
 }
 
+fn extract_alternate_sources(node: &roxmltree::Node) -> Vec<IngestAlternateSource> {
+    node.children()
+        .filter(|n| {
+            n.is_element()
+                && n.tag_name().name() == "source"
+                && is_podcast_namespace(n.tag_name().namespace())
+        })
+        .filter_map(|n| {
+            let uri = n.attribute("uri")?.trim();
+            if uri.is_empty() {
+                return None;
+            }
+            Some(IngestAlternateSource {
+                uri: uri.to_owned(),
+                content_type: n
+                    .attribute("contentType")
+                    .map(str::trim)
+                    .filter(|value| !value.is_empty())
+                    .map(str::to_owned),
+            })
+        })
+        .collect()
+}
+
 /// Extracts each `podcast:alternateEnclosure` of an item or a live item.
 ///
-/// `sources` holds each non-empty `podcast:source` `uri`, trimmed, in the
-/// sequence of the feed. `url` is the first source with the scheme `http` or
-/// `https`. When no source has such a URI, `url` is the `url` attribute of
-/// the element. When the two are missing, the parser skips the element.
+/// Each source keeps its trimmed URI and content type in feed sequence (ADR 0132 §1).
+/// The enclosure keeps its default flag, bitrate, height, language and codecs.
+/// `url` is the first web source, else the `url` attribute.
+/// The parser skips an element when no source or attribute gives a URL.
 fn extract_alternate_enclosures(node: &roxmltree::Node) -> Vec<IngestAlternateEnclosure> {
     let mut enclosures = Vec::new();
 
@@ -1355,23 +1379,10 @@ fn extract_alternate_enclosures(node: &roxmltree::Node) -> Vec<IngestAlternateEn
             continue;
         }
 
-        // The specification gives the URIs in `podcast:source` child
-        // elements. The `url` attribute is a fallback for older feeds.
-        let sources: Vec<String> = child
-            .children()
-            .filter(|n| {
-                n.is_element()
-                    && n.tag_name().name() == "source"
-                    && is_podcast_namespace(n.tag_name().namespace())
-            })
-            .filter_map(|n| n.attribute("uri"))
-            .map(str::trim)
-            .filter(|value| !value.is_empty())
-            .map(str::to_owned)
-            .collect();
+        let sources = extract_alternate_sources(&child);
         let Some(url) = sources
             .iter()
-            .find_map(|source| web_url_or_none(Some(source)))
+            .find_map(|source| web_url_or_none(Some(&source.uri)))
             .or_else(|| {
                 child
                     .attribute("url")
@@ -1404,10 +1415,48 @@ fn extract_alternate_enclosures(node: &roxmltree::Node) -> Vec<IngestAlternateEn
             .filter(|value| !value.is_empty())
             .map(str::to_owned);
 
+        let is_default = child
+            .attribute("default")
+            .is_some_and(|value| value.trim().eq_ignore_ascii_case("true"));
+        let bitrate = child
+            .attribute("bitrate")
+            .and_then(|value| value.trim().parse::<f64>().ok())
+            .filter(|value| value.is_finite() && *value >= 0.0)
+            .map(f64::round)
+            // The exclusive limit is 2^63 because `f64` cannot hold `i64::MAX`.
+            .filter(|value| *value < 9_223_372_036_854_775_808.0)
+            .map(|value| {
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    reason = "the value is rounded and in range"
+                )]
+                let value = value as i64;
+                value
+            });
+        let height = child
+            .attribute("height")
+            .and_then(|value| value.trim().parse::<i64>().ok())
+            .filter(|value| *value >= 0);
+        let lang = child
+            .attribute("lang")
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned);
+        let codecs = child
+            .attribute("codecs")
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned);
+
         enclosures.push(IngestAlternateEnclosure {
             position: usize_to_i64(enclosures.len()),
             url,
             sources,
+            is_default,
+            bitrate,
+            height,
+            lang,
+            codecs,
             mime_type,
             bytes,
             rel,
