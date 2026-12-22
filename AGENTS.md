@@ -11,10 +11,10 @@ Follow the `project-baseline` skill. It holds the shared working rules.
 to R-FEED-4 (`~/build/musicindex/docs/adr/`) make this crate the suite
 parser for Podcasting 2.0 feeds.
 
-The crate has two users: `stophammer-crawler` and HitIt. The crawler uses
-it by path. HitIt uses it as a Git dependency at a fixed revision
+The crate has three users: `stophammer-crawler`, `stophammer` and HitIt. The crawler uses
+it by path. The node and HitIt use it as a Git dependency at a fixed revision
 (musicindex ADR 0093 R-FEED-1 item 2). A change to the public types or to a
-read rule can change the two users, so tell the orchestrator session about
+read rule can change these users, so tell the orchestrator session about
 each such change.
 
 ## Where The Work Stands
@@ -119,7 +119,7 @@ change.
 
 ## What Is True Here
 
-- **The engine keeps the first value.** `src/engine.rs:118` and `:364` hold
+- **The engine keeps the first value.** `src/engine.rs:120` and `:393` hold
   `if ... is_set(field) { continue; }`. A later rule is a fallback and cannot
   replace an earlier value. Rule sequence is meaning, not style.
 - **Add a rule, not a branch.** `src/profile.rs` declares the rule set.
