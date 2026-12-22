@@ -96,6 +96,15 @@ pub struct IngestFeedData<R = String> {
     /// `remote_items`, and `publisher_reference` is always false.
     #[cfg_attr(feature = "serde", serde(default))]
     pub podroll: Vec<IngestRemoteFeedRef>,
+    /// The count of the `podcast:remoteItem` elements of the channel that
+    /// have no `feedGuid`, or an empty one.
+    ///
+    /// The parser keeps none of these elements, in each place that it reads
+    /// a remote item. This count is the warning for a caller: a value above
+    /// 0 tells that the feed has a remote item that the lists do not hold.
+    /// The field is not in the serialized form.
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing))]
+    pub remote_items_without_feed_guid: u32,
     /// Feed-level contributor claims from `podcast:person`.
     pub persons: Vec<IngestPerson>,
     /// Feed-level identity claims from typed metadata such as `podcast:txt`.

@@ -139,6 +139,7 @@ impl FeedParser {
         };
         let remote_items = extract_feed_remote_items(&channel);
         let podroll = extract_feed_podroll(&channel);
+        let remote_items_without_feed_guid = count_remote_items_without_feed_guid(&channel);
         let persons = if self.phases.contains(&Phase::Phase4) {
             extract_persons(&channel)
         } else {
@@ -175,6 +176,7 @@ impl FeedParser {
             locked_owner: feed.locked_owner,
             remote_items,
             podroll,
+            remote_items_without_feed_guid,
             persons,
             entity_ids,
             links,
@@ -1003,6 +1005,23 @@ fn extract_feed_remote_items(channel: &roxmltree::Node) -> Vec<IngestRemoteFeedR
     }
 
     refs
+}
+
+/// Counts the `podcast:remoteItem` elements below the channel that have no
+/// `feedGuid`, or an empty one after trim. Each read of a remote item drops
+/// such an element, so this count is what a caller has as the warning.
+fn count_remote_items_without_feed_guid(channel: &roxmltree::Node) -> u32 {
+    let count = channel
+        .descendants()
+        .filter(|n| {
+            n.is_element()
+                && n.tag_name().name() == "remoteItem"
+                && is_podcast_namespace(n.tag_name().namespace())
+                && n.attribute("feedGuid")
+                    .is_none_or(|guid| guid.trim().is_empty())
+        })
+        .count();
+    u32::try_from(count).unwrap_or(u32::MAX)
 }
 
 /// Reads the `podcast:remoteItem` children of each channel

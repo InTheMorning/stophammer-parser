@@ -40,51 +40,35 @@ pub fn strip_html(s: &str) -> String {
 #[must_use]
 pub fn decode_entities(s: &str) -> String {
     let mut result = String::with_capacity(s.len());
-    let mut chars = s.chars().peekable();
+    let mut rest = s;
 
-    while let Some(c) = chars.next() {
-        if c != '&' {
-            result.push(c);
-            continue;
-        }
-
-        // Collect entity up to ';'
-        let mut entity = String::new();
-        let mut found_semi = false;
-        for ec in chars.by_ref() {
-            if ec == ';' {
-                found_semi = true;
-                break;
-            }
-            entity.push(ec);
-            // Guard against runaway — entities are short
-            if entity.len() > 10 {
-                break;
-            }
-        }
-
-        if !found_semi {
-            // Not a real entity, emit verbatim
-            result.push('&');
-            result.push_str(&entity);
-            continue;
-        }
-
-        let decoded = match entity.strip_prefix('#') {
-            Some(number) => parse_numeric_entity(number),
-            None => named_entity(&entity),
-        };
-        if let Some(ch) = decoded {
+    while let Some((text, after)) = rest.split_once('&') {
+        result.push_str(text);
+        if let Some((ch, tail)) = leading_entity(after) {
             result.push(ch);
+            rest = tail;
         } else {
-            // Unknown entity — pass through
+            // A bare or unknown entity: keep the `&` and scan the next character.
             result.push('&');
-            result.push_str(&entity);
-            result.push(';');
+            rest = after;
         }
     }
 
+    result.push_str(rest);
     result
+}
+
+/// Decodes the entity at the start of `s`, which follows a `&`. Gives the
+/// character and the text after the `;`.
+fn leading_entity(s: &str) -> Option<(char, &str)> {
+    // Entities are short: the `;` must be in the first 11 bytes.
+    let end = s.bytes().take(11).position(|b| b == b';')?;
+    let (entity, tail) = (&s[..end], &s[end + 1..]);
+    let ch = match entity.strip_prefix('#') {
+        Some(number) => parse_numeric_entity(number),
+        None => named_entity(entity),
+    }?;
+    Some((ch, tail))
 }
 
 /// Looks up a named entity body (between `&` and `;`), case-sensitive.
@@ -422,5 +406,16 @@ mod tests {
     #[test]
     fn ampersand_without_entity() {
         assert_eq!(decode_entities("rock & roll"), "rock & roll");
+    }
+
+    #[test]
+    fn bare_ampersand_does_not_hide_the_next_entity() {
+        // musicindex.org request 22: each entity is decoded.
+        assert_eq!(
+            decode_entities("Drum & Bass&rsquo;s"),
+            "Drum & Bass\u{2019}s"
+        );
+        assert_eq!(decode_entities("&&amp; R&B;&lt;"), "&& R&B;<");
+        assert_eq!(decode_entities("a & b; &#38;lt; &"), "a & b; &lt; &");
     }
 }

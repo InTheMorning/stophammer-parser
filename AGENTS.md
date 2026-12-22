@@ -11,8 +11,9 @@ Follow the `project-baseline` skill. It holds the shared working rules.
 to R-FEED-4 (`~/build/musicindex/docs/adr/`) make this crate the suite
 parser for Podcasting 2.0 feeds.
 
-The crate has three users: `stophammer-crawler`, `stophammer` and HitIt. The crawler uses
-it by path. The node and HitIt use it as a Git dependency at a fixed revision
+The crate has four users: `stophammer-crawler`, `stophammer`, HitIt and
+musicindex-lib (its `api`, `feed` and `fetch` crates). The crawler uses it by
+path. The other three use it as a Git dependency at a fixed revision
 (musicindex ADR 0093 R-FEED-1 item 2). A change to the public types or to a
 read rule can change these users, so tell the orchestrator session about
 each such change.
@@ -37,10 +38,9 @@ a label. `content_link` is the first `href`. It is not the enclosure URL.
 payment route and each value time split has the `value_type`, the
 `value_method` and the `block_index` of its `podcast:value` block.
 `RouteType::Other` holds each recipient `type` that is not `node` or
-`lnaddress`. No release holds this change.
+`lnaddress`.
 
-musicindex ADR 0093 R-FEED-2 to R-FEED-4 are in this crate. No release holds
-them.
+musicindex ADR 0093 R-FEED-2 to R-FEED-4 are in this crate.
 
 - `FeedParser::read` gives `FeedValues` with no required-field check.
   `check::required_fields` is the stophammer check. `FeedParser::parse` is
@@ -96,6 +96,15 @@ them.
   channel `podcast:podroll`, for stophammer ADR 0107 §1. The entries are not
   in `remote_items`, and they have their own positions. The tests are in
   `tests/podroll.rs`.
+- `FeedValues::remote_items_without_feed_guid` counts the
+  `podcast:remoteItem` elements of the channel that have no `feedGuid`, or an
+  empty one. The parser keeps none of these elements, so the count is the
+  warning for a caller. The field is not in the serialized form. The tests
+  are in `tests/remote_item_without_feed_guid.rs`. The orchestrator asked for
+  it on 2026-12-22.
+- `decode_entities` in `src/html.rs` reads each `&` separately, so a bare `&`
+  does not hide the entity after it. The test is
+  `bare_ampersand_does_not_hide_the_next_entity`.
 - The parser reads person feeds, for `stophammer` ADR 0130 Phase 1 and
   musicindex ADR 0144. `classify` gives `MediumClass::Person`. `IngestPerson`
   has `feed_guid` and `feed_url` (half A of a credit link), and
@@ -114,8 +123,7 @@ module `medium_group` maps each `podcast:medium` value to a group:
 `MediumGroup` (`music`, `podcast`), `classify` (a group, a publisher feed,
 no group, or no tag), `Admission` (`open`, `list`, or a different value) and
 `node_mediums_or_default`. The serde parts are behind the feature `serde`,
-and the node uses the crate with that feature. No release holds this
-change.
+and the node uses the crate with that feature.
 
 ## What Is True Here
 
