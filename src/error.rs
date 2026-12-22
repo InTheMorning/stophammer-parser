@@ -25,6 +25,8 @@ pub struct ParseError {
 pub(crate) enum ErrorKind {
     /// XML is not well-formed.
     Xml(roxmltree::Error),
+    /// Document has more element levels than the parser reads.
+    TooDeep,
     /// Document has no `<channel>` element.
     NoChannel,
     /// Feed has no `<title>`.
@@ -40,10 +42,20 @@ pub(crate) enum ErrorKind {
 }
 
 impl ParseError {
-    /// Returns `true` if the error is due to malformed XML.
+    /// Returns `true` if the error is due to malformed XML, or to a document
+    /// with more than [`MAX_ELEMENT_DEPTH`](crate::MAX_ELEMENT_DEPTH) element
+    /// levels.
     #[must_use]
     pub fn is_xml(&self) -> bool {
-        matches!(self.kind, ErrorKind::Xml(_))
+        matches!(self.kind, ErrorKind::Xml(_) | ErrorKind::TooDeep)
+    }
+
+    /// Returns `true` if the document has more than
+    /// [`MAX_ELEMENT_DEPTH`](crate::MAX_ELEMENT_DEPTH) element levels. The
+    /// parser did not read such a document.
+    #[must_use]
+    pub fn is_too_deep(&self) -> bool {
+        matches!(self.kind, ErrorKind::TooDeep)
     }
 
     /// Returns `true` if the error is due to a missing required field.
@@ -67,7 +79,7 @@ impl ParseError {
             ErrorKind::NoTitle { raw_medium } | ErrorKind::NoGuid { raw_medium } => {
                 raw_medium.as_deref()
             }
-            ErrorKind::Xml(_) | ErrorKind::NoChannel => None,
+            ErrorKind::Xml(_) | ErrorKind::TooDeep | ErrorKind::NoChannel => None,
         }
     }
 
@@ -89,6 +101,11 @@ impl fmt::Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match &self.kind {
             ErrorKind::Xml(e) => write!(f, "malformed XML: {e}"),
+            ErrorKind::TooDeep => write!(
+                f,
+                "malformed XML: more than {} element levels",
+                crate::MAX_ELEMENT_DEPTH
+            ),
             ErrorKind::NoChannel => write!(f, "missing <channel> element"),
             ErrorKind::NoTitle { .. } => write!(f, "missing <title> element"),
             ErrorKind::NoGuid { .. } => write!(f, "missing podcast:guid"),

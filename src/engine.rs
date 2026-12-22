@@ -102,7 +102,7 @@ impl FeedParser {
     /// Returns `ParseError` if the XML is malformed or no `<channel>` element
     /// is found.
     pub fn read(&self, xml: &str) -> Result<FeedValues, ParseError> {
-        let doc = roxmltree::Document::parse(xml)?;
+        let doc = parse_document(xml)?;
         let root = doc.root_element();
 
         // Find <channel> — it may be direct child of <rss> or the root itself
@@ -427,7 +427,7 @@ impl FeedParser {
 pub fn extract_podcast_namespace(
     xml: &str,
 ) -> Result<Option<IngestPodcastNamespaceSnapshot>, ParseError> {
-    let doc = roxmltree::Document::parse(xml)?;
+    let doc = parse_document(xml)?;
     let root = doc.root_element();
     let channel = find_channel(&root).ok_or(ParseError {
         kind: ErrorKind::NoChannel,
@@ -493,6 +493,18 @@ impl ParserBuilder {
 // --- Extraction helpers ---
 
 /// Finds the `<channel>` element in the document.
+/// Parses `xml` after the depth check of [`crate::depth`]. Each parse of
+/// this crate uses this function, because a parse of a very deep document
+/// stops the process.
+fn parse_document(xml: &str) -> Result<roxmltree::Document<'_>, ParseError> {
+    if crate::depth::is_too_deep(xml) {
+        return Err(ParseError {
+            kind: ErrorKind::TooDeep,
+        });
+    }
+    Ok(roxmltree::Document::parse(xml)?)
+}
+
 fn find_channel<'a>(root: &'a roxmltree::Node<'a, 'a>) -> Option<roxmltree::Node<'a, 'a>> {
     // Could be <rss><channel> or just <channel> at root
     if root.has_tag_name("channel") {

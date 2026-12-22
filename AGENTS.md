@@ -105,6 +105,13 @@ musicindex ADR 0093 R-FEED-2 to R-FEED-4 are in this crate.
 - `decode_entities` in `src/html.rs` reads each `&` separately, so a bare `&`
   does not hide the entity after it. The test is
   `bare_ampersand_does_not_hide_the_next_entity`.
+- `src/depth.rs` refuses a document with more than `MAX_ELEMENT_DEPTH` (100)
+  element levels before each XML parse, because a parse of a very deep
+  document stops the process with a stack overflow. `parse`, `read` and
+  `extract_podcast_namespace` give an error for which
+  `ParseError::is_too_deep` and `is_xml` are `true`. The tests are in
+  `tests/deep_document.rs` and `src/depth.rs`. The orchestrator asked for it
+  on 2026-12-22.
 - The parser reads person feeds, for `stophammer` ADR 0130 Phase 1 and
   musicindex ADR 0144. `classify` gives `MediumClass::Person`. `IngestPerson`
   has `feed_guid` and `feed_url` (half A of a credit link), and

@@ -34,6 +34,7 @@
 
 pub mod check;
 pub mod date;
+pub mod depth;
 pub mod duration;
 pub mod engine;
 pub mod error;
@@ -46,6 +47,7 @@ pub mod transform;
 pub mod types;
 pub mod web_link;
 
+pub use depth::MAX_ELEMENT_DEPTH;
 pub use engine::{FeedParser, extract_podcast_namespace};
 pub use error::ParseError;
 pub use types::{
