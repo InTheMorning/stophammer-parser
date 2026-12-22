@@ -1,8 +1,10 @@
 //! The depth check that runs before each XML parse.
 //!
-//! `roxmltree::Document::parse` of a document with 200,000 element levels
-//! stops the process with a stack overflow (roxmltree 0.21.1, debug build
-//! and release build), and no `Result` can catch that. This check reads the
+//! With roxmltree 0.21.1, `Document::parse` of a document with 200,000
+//! element levels stopped the process with a stack overflow, in a debug
+//! build and a release build. No `Result` can catch that. `Cargo.toml` asks
+//! for roxmltree 0.21.2 or later, which has no such abort. This check stays,
+//! so the parser does not depend on the stack use of the XML library. This check reads the
 //! text one time with no recursion and refuses a document that is too deep.
 
 /// The largest element depth that the parser reads.
